@@ -42,6 +42,10 @@ test("group and subgroup wheels are even and contain only their configured choic
   assert.deepEqual(getSubgroupOptions("clan").map(({ value }) => value), ["gojo", "zenin", "kamo"]);
   assert.deepEqual(getSubgroupOptions("clan", ["kamo"]).map(({ value }) => value), ["gojo", "zenin"]);
   assert.deepEqual(getSubgroupOptions("sorcerer").map(({ value }) => value), ["tokyo", "kyoto", "other"]);
+  assert.deepEqual(
+    getSubgroupOptions("sorcerer", ["kyoto"]).map(({ value }) => value),
+    ["tokyo", "other"],
+  );
   assert.deepEqual(getSubgroupOptions("cursed-spirit"), []);
   assert.equal(uniformPick(["first", "second", "third"], () => 0.99), "third");
 });

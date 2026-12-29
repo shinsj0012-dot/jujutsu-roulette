@@ -100,7 +100,7 @@ function usedTechniques() {
 
 function usedSubgroups() {
   return allCurrentRoundPlayers()
-    .filter((player) => player.subgroup === "kamo")
+    .filter((player) => player.subgroup === "kamo" || player.subgroup === "kyoto")
     .map((player) => player.subgroup);
 }
 
