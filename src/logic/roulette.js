@@ -34,6 +34,21 @@ export function uniformPick(items, random = Math.random) {
   return items[Math.floor(value * items.length)];
 }
 
+export function getOptionProbabilities(options) {
+  if (!options.length) return [];
+
+  const weights = options.map((option) => option.weight ?? 1);
+  if (weights.some((weight) => !Number.isFinite(weight) || weight <= 0)) {
+    throw new Error("확률표의 가중치는 0보다 큰 유한한 숫자여야 합니다.");
+  }
+
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  return options.map((option, index) => ({
+    ...option,
+    probability: (weights[index] / totalWeight) * 100,
+  }));
+}
+
 export function getSpecialOptions(tojiAlreadyDrawn) {
   const options = [
     { value: SPECIAL_OUTCOMES.SIX_EYES, label: SPECIAL_OUTCOMES.SIX_EYES, weight: 1 },

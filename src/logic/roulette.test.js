@@ -4,6 +4,7 @@ import { CHARACTERS } from "../data/characters.js";
 import {
   getEligibleCharacters,
   getGroupOptions,
+  getOptionProbabilities,
   getSpecialOptions,
   getSubgroupOptions,
   SPECIAL_OUTCOMES,
@@ -34,6 +35,22 @@ test("after Toji is drawn, only the 1:98 eligible weights remain", () => {
   ]);
   assert.equal(weightedPick(options, () => 0), SPECIAL_OUTCOMES.SIX_EYES);
   assert.equal(weightedPick(options, () => 1 / 99), SPECIAL_OUTCOMES.NONE);
+});
+
+test("probability display is normalized to the options that are still eligible", () => {
+  assert.deepEqual(
+    getOptionProbabilities(getSpecialOptions(false)).map(({ probability }) => probability),
+    [1, 1, 98],
+  );
+
+  const afterToji = getOptionProbabilities(getSpecialOptions(true));
+  assert.ok(Math.abs(afterToji[0].probability - 100 / 99) < 1e-10);
+  assert.ok(Math.abs(afterToji[1].probability - 9800 / 99) < 1e-10);
+  assert.deepEqual(
+    getOptionProbabilities([{ label: "A" }, { label: "B" }]).map(({ probability }) => probability),
+    [50, 50],
+  );
+  assert.deepEqual(getOptionProbabilities([]), []);
 });
 
 test("group and subgroup wheels are even and contain only their configured choices", () => {

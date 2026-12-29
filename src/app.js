@@ -2,6 +2,7 @@ import { TOJI, groupLabel, subgroupLabel } from "./data/characters.js";
 import {
   getEligibleCharacters,
   getGroupOptions,
+  getOptionProbabilities,
   getSpecialOptions,
   getSubgroupOptions,
   SPECIAL_OUTCOMES,
@@ -89,6 +90,12 @@ function allCurrentRoundPlayers() {
 function tojiAlreadyDrawn() {
   return allCurrentRoundPlayers().some(
     (player) => player.special === SPECIAL_OUTCOMES.HEAVENLY_RESTRICTION,
+  );
+}
+
+function tojiAlreadyDrawnByAnotherPlayer(player) {
+  return allCurrentRoundPlayers().some(
+    (entry) => entry !== player && entry.special === SPECIAL_OUTCOMES.HEAVENLY_RESTRICTION,
   );
 }
 
@@ -251,6 +258,81 @@ function currentStageOptions(player) {
     return charactersForCurrentPlayer().map(({ name }) => name);
   }
   return [];
+}
+
+function currentProbabilityOptions(player) {
+  switch (player.stage) {
+    case "special":
+      return getSpecialOptions(tojiAlreadyDrawnByAnotherPlayer(player));
+    case "group":
+      return getGroupOptions();
+    case "subgroup": {
+      const excluded = usedSubgroups().filter((subgroup) => subgroup !== player.subgroup);
+      return getSubgroupOptions(player.group, excluded);
+    }
+    case "character":
+      return charactersForCurrentPlayer().map((character) => ({
+        label: `${character.name} — ${character.technique}`,
+      }));
+    default:
+      return [];
+  }
+}
+
+function renderProbabilityPanel() {
+  const player = currentPlayer();
+  if (!player) return "";
+
+  if (player.stage === "done") {
+    return `
+      <section class="panel probability-panel">
+        <div class="panel-heading">
+          <div><p class="section-kicker">LIVE ODDS</p><h2>실시간 확률</h2></div>
+          <span class="count-badge">완료</span>
+        </div>
+        <p class="panel-description">현재 플레이어의 추첨이 끝났습니다.</p>
+        <div class="odds-complete">
+          <strong>${escapeHtml(player.character || "캐릭터 결과 없음")}</strong>
+          ${player.technique ? `<span>${escapeHtml(player.technique)}</span>` : ""}
+          <small>다음 플레이어 차례에 확률표가 갱신됩니다.</small>
+        </div>
+      </section>
+    `;
+  }
+
+  const options = getOptionProbabilities(currentProbabilityOptions(player));
+  const info = stageInfo(player);
+  const numberFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
+  const footnote = {
+    special: "육안은 여러 명에게 나올 수 있고, 천여주박은 한 판에 한 번만 나옵니다.",
+    group: "네 그룹은 모두 같은 확률로 추첨됩니다.",
+    subgroup: "이미 나온 카모 가문과 교토 주술고는 이후 후보에서 제외됩니다.",
+    character: "이미 나온 술식은 제외하고, 남은 캐릭터를 같은 확률로 추첨합니다.",
+  }[player.stage];
+  return `
+    <section class="panel probability-panel">
+      <div class="panel-heading">
+        <div><p class="section-kicker">LIVE ODDS / ${info.eyebrow.split(" / ")[0]}</p><h2>실시간 확률</h2></div>
+        <span class="count-badge">${options.length}개 후보</span>
+      </div>
+      <p class="panel-description">${escapeHtml(info.title)} 룰렛의 현재 추첨 확률입니다.</p>
+      ${options.length ? `
+        <div class="odds-table-wrap">
+          <table class="odds-table">
+            <thead><tr><th>후보</th><th>확률</th></tr></thead>
+            <tbody>
+              ${options.map((option) => `
+                <tr>
+                  <td>${escapeHtml(option.label)}</td>
+                  <td>${numberFormat.format(option.probability)}%</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : `<p class="odds-empty">현재 추첨할 수 있는 후보가 없습니다.</p>`}
+      <p class="odds-footnote">${escapeHtml(footnote)}</p>
+    </section>
+  `;
 }
 
 function stageHasResult(player) {
@@ -428,7 +510,7 @@ function render() {
       <div class="primary-column">
         ${active ? renderActiveRound() : `${renderPlayerSetup()}${renderCompletedRound()}`}
       </div>
-      <aside class="secondary-column">${renderHistory()}</aside>
+      <aside class="secondary-column">${active ? renderProbabilityPanel() : ""}${renderHistory()}</aside>
     </div>
   `;
   bindEvents();
