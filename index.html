@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111015" />
+    <meta
+      name="description"
+      content="친구들과 단계별로 진행하는 주술회전 캐릭터 랜덤 룰렛"
+    />
+    <title>주술 랜덤 룰렛</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="wordmark" href="./" aria-label="주술 랜덤 룰렛 홈">
+          <span class="wordmark-mark" aria-hidden="true">呪</span>
+          <span>CURSED<span class="wordmark-muted"> / ROULETTE</span></span>
+        </a>
+        <div class="topbar-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>친구들과 함께하는 랜덤 추첨</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span>JUJUTSU</span> CHARACTER SELECTOR</p>
+            <h1>오늘의 술식,<br /><span>운명에 맡겨.</span></h1>
+            <p class="hero-description">
+              한 단계씩 직접 돌리고, 결과는 마지막 순간에 확인하세요.
+            </p>
+          </div>
+          <div class="hero-seal" aria-hidden="true">
+            <div class="seal-ring seal-ring-outer"></div>
+            <div class="seal-ring seal-ring-inner"></div>
+            <span>廻</span>
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <div class="hero-foot">
+            <span>01 — 04</span>
+            <span>ABILITY / GROUP / CHARACTER</span>
+          </div>
+        </section>
+
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+        <div id="app" aria-live="polite"></div>
+      </main>
+
+      <footer class="footer">
+        <span>저장된 기록은 이 브라우저에 보관됩니다.</span>
+        <span>JUJUTSU ROULETTE <span id="footer-year"></span></span>
+      </footer>
+    </div>
+  </body>
+</html>

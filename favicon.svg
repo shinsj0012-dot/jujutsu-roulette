@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <rect width="40" height="40" rx="5" fill="#19171e"/>
+  <path d="M20 5 35 20 20 35 5 20Z" fill="none" stroke="#b89bff" stroke-width="1.5"/>
+  <text x="20" y="26" fill="#d6c3ff" font-size="19" text-anchor="middle" font-family="serif">呪</text>
+</svg>
