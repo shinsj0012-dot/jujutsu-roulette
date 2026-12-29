@@ -98,6 +98,12 @@ function usedTechniques() {
     .map((player) => player.technique);
 }
 
+function usedSubgroups() {
+  return allCurrentRoundPlayers()
+    .filter((player) => player.subgroup === "kamo")
+    .map((player) => player.subgroup);
+}
+
 function charactersForCurrentPlayer() {
   const player = currentPlayer();
   if (!player?.group) return [];
@@ -239,7 +245,7 @@ function currentStageOptions(player) {
     return getGroupOptions().map(({ label }) => label);
   }
   if (player.stage === "subgroup") {
-    return getSubgroupOptions(player.group).map(({ label }) => label);
+    return getSubgroupOptions(player.group, usedSubgroups()).map(({ label }) => label);
   }
   if (player.stage === "character") {
     return charactersForCurrentPlayer().map(({ name }) => name);
@@ -498,7 +504,7 @@ function spinCurrentStage() {
     options = getGroupOptions();
     winner = uniformPick(options).value;
   } else if (player.stage === "subgroup") {
-    options = getSubgroupOptions(player.group);
+    options = getSubgroupOptions(player.group, usedSubgroups());
     winner = uniformPick(options).value;
   } else if (player.stage === "character") {
     const candidates = charactersForCurrentPlayer();

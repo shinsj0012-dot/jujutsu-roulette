@@ -59,12 +59,15 @@ export function getGroupOptions() {
   return GROUPS.map((group) => ({ value: group.id, label: group.label, weight: 1 }));
 }
 
-export function getSubgroupOptions(groupId) {
-  return (SUBGROUPS[groupId] ?? []).map((subgroup) => ({
+export function getSubgroupOptions(groupId, excludedSubgroups = []) {
+  const excluded = new Set(excludedSubgroups);
+  return (SUBGROUPS[groupId] ?? [])
+    .filter((subgroup) => !excluded.has(subgroup.id))
+    .map((subgroup) => ({
     value: subgroup.id,
     label: subgroup.label,
     weight: 1,
-  }));
+    }));
 }
 
 export function getEligibleCharacters(groupId, subgroupId, usedTechniques = []) {
